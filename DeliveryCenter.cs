@@ -2,18 +2,24 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace assignment_5
+using OOP_Session04;
+
+namespace OOP_Session04
 {
     public class DeliveryCenter
     {
-        private Shipment[] shipments= new Shipment[20];
+        private Shipment[] shipments = new Shipment[20];
+        public string CenterName { get; set; }
+        public Driver Driver { get; set; }
+
         public Shipment this[int index]
         {
             get
             {
                 if (index >= 0 && index < shipments.Length)
                     return shipments[index];
-                return null;
+                else
+                    return null;
             }
             set
             {
@@ -27,56 +33,70 @@ namespace assignment_5
             {
                 for (int i = 0; i < shipments.Length; i++)
                 {
-                    if (shipments[i] != null && shipments[i].TrackingCode == trackingCode)
+                    if (shipments[i].TrackingCode == trackingCode)
+                    {
                         return shipments[i];
+                    }
                 }
                 return null;
             }
         }
+
         public bool AddShipment(Shipment shipment)
         {
             for (int i = 0; i < shipments.Length; i++)
             {
                 if (shipments[i] == null)
-                {
                     shipments[i] = shipment;
+                else
+                    continue;
+                return true;
+            }
+            return false;
+        }
+        public bool RemoveShipment(string trackingCode)
+        {
+            for (int i = 0; i < shipments.Length; i++)
+            {
+                if (shipments[i] != null && shipments[i].TrackingCode == trackingCode)
+                {
+                    shipments[i] = null;
                     return true;
                 }
             }
             return false;
         }
-
- 
-public bool RemoveShipment() 
+        public void PrintTrackingStatuses()
         {
-            Console.Write("remove with code: ");
-            string Rc= Console.ReadLine();
-            for (int i = 0; i < shipments.Length; i++)
+            foreach (ITrackable t in shipments)
             {
-                if (shipments[i] != null && shipments[i].TrackingCode == Rc) 
+                if (t != null)
                 {
-                    shipments[i] = null; 
-                    return true;    
+                    Console.WriteLine(t.GetTrackingStatus());
                 }
             }
-            return false;
-            foreach (Shipment shipment in shipments) {
-                shipment.PrintShipment();
+        }
+        public void CalculateInsurance()
+        {
+            foreach (IInsurable i in shipments)
+            {
+                if (i != null)
+                {
+                    Console.WriteLine(i.CalculateInsurance() + " EGP");
+                }
             }
         }
         public void PrintAllShipments()
         {
-            for (int i = 0; i < shipments.Length; i++)
+            
+            foreach (var shipment in shipments)
             {
-                if (shipments[i] != null)
+                if (shipment != null)
                 {
-                    shipments[i].PrintShipment();
-                    Console.WriteLine();
-                    Console.WriteLine("----------------------------------------");
-                    Console.WriteLine();
+                    shipment.PrintShipment();
+                    Console.WriteLine("------------------------------");
                 }
             }
         }
-
     }
 }

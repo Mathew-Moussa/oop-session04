@@ -1,39 +1,64 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using OOP_Session04;
 
-namespace assignment_5
+namespace OOP_Session04
 {
-    public class ExpressShipment : Shipment
+    public class ExpressShipment : Shipment , ITrackable, IInsurable
     {
-       private double extraFee;
-        public double ExtraFee
+        public ExpressShipment(decimal extraFee, string trackingCode, string description, double weight, double deliveryFee) : base(trackingCode, description, weight, deliveryFee)
         {
-            get { return extraFee; }
-            private set
+            ExtraFee = extraFee;
+        }
+        private decimal _ExtraFee;
+        public decimal ExtraFee
+        {
+            get
             {
-                if (value > 0)
-                    extraFee = value;
+                return _ExtraFee;
+            }
+
+            set
+            {
+                if (value < 0)
+                {
+                    Console.WriteLine("ExtraFee cannot be negative.");
+                }
+                else
+                {
+                    _ExtraFee = value;
+                }
+            }
+         }
+        public override double EstimatedCost
+        {
+            get
+            {
+                return (double)DeliveryFee + (Weight * 5)+ (double)ExtraFee;
             }
         }
 
         public override void PrintShipment()
         {
-            Console.WriteLine("Express Shipment");
-            Console.WriteLine($"TrackingCode: {TrackingCode}");
+            Console.WriteLine("----------Express Shipment----------");
+            
+            Console.WriteLine($"Tracking Code: {TrackingCode}");
             Console.WriteLine($"Description: {Description}");
-            Console.WriteLine($"Weight: {Weight} KG");
-            Console.WriteLine($"DeliveryFee: {DeliveryFee} EGP");
-            Console.WriteLine($"ExtraFee: {ExtraFee} EGP");
-            Console.WriteLine($"Estimated Cost: {EstimatedCost} EGP");
+            Console.WriteLine($"Weight: {Weight}");
+            Console.WriteLine($"Delivery Fee: {DeliveryFee}");
+            Console.WriteLine($"Estimated Cost: {EstimatedCost}");
+            Console.WriteLine($"ExtraFee: {ExtraFee}");
         }
-        public override double EstimatedCost { get { return DeliveryFee + (Weight * 5)  + ExtraFee; } }
 
-
-        public ExpressShipment(string trackingCode, string description, double weight, double deliveryFee,  double extraFee)
-       : base(trackingCode, description, weight, deliveryFee)
+        public override  string GetTrackingStatus()
         {
-            ExtraFee = extraFee;
+            return $"Shipment {TrackingCode} is Out for Delivery.";
+        }
+
+        public override string CalculateInsurance()
+        {
+            return "Express Shipment Insurance :" + (decimal)(EstimatedCost * 0.08);
         }
     }
 }

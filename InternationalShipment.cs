@@ -1,48 +1,91 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using OOP_Session04;
 
-namespace assignment_5
+namespace OOP_Session04
 {
-    internal class InternationalShipment : Shipment
+    public class InternationalShipment : Shipment , ITrackable, IInsurable
     {
-        private string destinationCountry;
-        private double customsFee;
-        public string DestinationCountry
+        public InternationalShipment()
         {
-            get { return destinationCountry; }
-            private set
+            
+        }
+        public InternationalShipment(string destinationCountry,decimal customsFee ,string trackingCode, string description, double weight, double deliveryFee) : base(trackingCode, description, weight, deliveryFee)
+        {
+            DestinationCountry = destinationCountry;
+            CustomsFee = customsFee;
+        }
+        private string _DestinationCountry;
+        private decimal _CustomsFee;
+        public string DestinationCountry 
+        {
+            get
             {
-                if (!string.IsNullOrWhiteSpace(value))
-                    destinationCountry = value;
+                return _DestinationCountry;
+            }
+            set
+            {
+                if(string.IsNullOrWhiteSpace(value))
+                {
+                    Console.WriteLine("DestinationCountry cannot be null, empty, or whitespace.");
+                }
+                else
+                {
+                    _DestinationCountry = value;
+                }
             }
         }
-        public double CustomsFee
+        public decimal CustomsFee 
         {
-            get { return customsFee; }
-            private set
+            get
             {
-                if (value > 0)
-                    customsFee = value;
+                return _CustomsFee;
+            }
+            set
+            {
+                if(value < 0)
+                {
+                    Console.WriteLine("CustomsFee cannot be negative.");
+                }
+                else
+                {
+                    _CustomsFee = value;
+                }
+            }
+        }
+        public override double EstimatedCost
+        {
+            get
+            {
+                return (double)DeliveryFee + (Weight * 5) + (double)CustomsFee;
             }
         }
         public override void PrintShipment()
         {
-            Console.WriteLine("International Shipment");
-            Console.WriteLine($"TrackingCode: {TrackingCode}");
+            Console.WriteLine("----------International Shipment----------");
+            
+            Console.WriteLine($"Tracking Code: {TrackingCode}");
             Console.WriteLine($"Description: {Description}");
-            Console.WriteLine($"Weight: {Weight} KG");
-            Console.WriteLine($"DeliveryFee: {DeliveryFee} EGP");
-            Console.WriteLine($"Description: {DestinationCountry}");
-            Console.WriteLine($"CustomFee: {CustomsFee} EGP");
-            Console.WriteLine($"Estimated Cost: {EstimatedCost} EGP");
+            Console.WriteLine($"Weight: {Weight}");
+            Console.WriteLine($"Delivery Fee: {DeliveryFee}");
+            Console.WriteLine($"Estimated Cost: {EstimatedCost}");
+            Console.WriteLine($"DestinationCountry: {DestinationCountry}");
+            Console.WriteLine($"CustomsFee: {CustomsFee}");
         }
-        public override double EstimatedCost { get { return DeliveryFee + (Weight * 5) + CustomsFee; } }
-        public InternationalShipment(string trackingCode, string description, double weight, double deliveryFee, string destinationCountry, double customsFee)
-       : base(trackingCode, description, weight, deliveryFee)
-        { 
-            DestinationCountry = destinationCountry;
-            CustomsFee = customsFee;
+        public virtual void GenerateCustomsReport()
+        {
+            Console.WriteLine($"Customs Report for {TrackingCode}: Destination = {DestinationCountry}, Customs Fee = {CustomsFee}");
+        }
+
+        public override string GetTrackingStatus()
+        {
+            return $"Shipment {TrackingCode} has been Delivered.";
+        }
+
+        public override string CalculateInsurance()
+        {
+            return "International Shipment Insurance :" + (decimal)(EstimatedCost * 0.12);
         }
     }
 }

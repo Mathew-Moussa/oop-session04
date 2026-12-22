@@ -1,52 +1,127 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Text;
 
-namespace assignment_5
+namespace OOP_Session04
+
 {
-    public class Shipment
+    public abstract class Shipment : ITrackable , IInsurable
     {
-        private string trackingCode = "Unknown";
-        private string description = "Unknown";
-        private double weight = 1;
-        private double deliveryFee = 50;
-       
-        public string TrackingCode { get { return trackingCode; }  
-            private set {
-                if (!string.IsNullOrWhiteSpace(value))
-                    trackingCode = value; 
-            }
-        }
-        public string Description { get { return description; }
-            set
+        #region PrivateFields
+        private string _TrackingCode;
+        private string _Description;
+        private double _Weight;
+        private double _DeliveryFee;
+
+        private DeliveryAddress _Destination;
+        #endregion
+
+        #region PublicProperties
+        public string TrackingCode
+        {
+            get
             {
-                if(!string.IsNullOrWhiteSpace(value))
-                    description= value;
-            } 
-                }
-        public double Weight { get { return weight; }
-            set
-            {
-                if(value>0)
-                    weight = value;
+                return _TrackingCode;
             }
-                }
-        public double DeliveryFee {
-            get { return deliveryFee; }
             private set
             {
-                if (value > 0)
-                    deliveryFee = value;
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    Console.WriteLine("TrackingCode cannot be null, empty, or whitespace.");
+                }
+                else
+                {
+                    _TrackingCode = value;
+                }
+
             }
         }
-        public DeliveryAddress Destination { get; set; }
-        public virtual double EstimatedCost{ get{return DeliveryFee + (Weight * 5); } }
-        
-        public Shipment(string trackingCode) {
-            TrackingCode = trackingCode;
+        public string Description
+        {
+            get
+            {
+                return _Description;
+            }
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    Console.WriteLine("Description cannot be null, empty, or whitespace.");
+                }
+                else
+                {
+                    _Description = value;
+                }
+
+            }
+        }
+        public double Weight
+        {
+            get
+            {
+                return _Weight;
+            }
+            set
+            {
+                if (value < 0)
+                {
+                    Console.WriteLine("Weight must be greater than 0");
+                }
+                else
+                {
+                    _Weight = value;
+                }
+            }
+        }
+        public double DeliveryFee
+        {
+            get
+            {
+                return _DeliveryFee;
+            }
+            private set
+            {
+                if (value < 0)
+                {
+                    Console.WriteLine("DeliveryFee must be greater than 0");
+                }
+                else
+                {
+                    _DeliveryFee = value;
+                }
+            }
+        }
+
+        public abstract string GetTrackingStatus();
+        public abstract string CalculateInsurance();
+        public DeliveryAddress Destination
+        {
+            get
+            {
+                return _Destination;
+            }
+            set
+            {
+                _Destination = value;
+            }
+        }
+        public abstract double EstimatedCost { get;}
+        #endregion
+
+        #region Constructors
+        public Shipment()
+        {
+            
+        }
+        public Shipment(string trackingCode)
+
+        {
             Description = "Unknown";
             Weight = 1;
             DeliveryFee = 50;
+            this.TrackingCode = trackingCode;
+            Destination = default(DeliveryAddress);
         }
         public Shipment(string trackingCode, string description, double weight, double deliveryFee)
         {
@@ -54,18 +129,64 @@ namespace assignment_5
             Description = description;
             Weight = weight;
             DeliveryFee = deliveryFee;
+       
         }
-        public void UpdateDeliveryFee(double newFee) {
-        if(0< newFee)
-                DeliveryFee = newFee;
-        }
-        public virtual void PrintShipment()
+        public Shipment(string trackingCode, string description, double weight, double deliveryFee, int BuildingNumber, string street, string city)
         {
-            Console.WriteLine($"TrackingCode: {TrackingCode}");
-            Console.WriteLine($"Description: {Description}");
-            Console.WriteLine($"Weight: {Weight} KG");
-            Console.WriteLine($"DeliveryFee: {DeliveryFee} EGP");
-            Console.WriteLine($"Estimated Cost: {EstimatedCost} EGP");
+            TrackingCode = trackingCode;
+            Description = description;
+            Weight = weight;
+            DeliveryFee = deliveryFee;
+            Destination = new DeliveryAddress( BuildingNumber,  street, city);
         }
+
+
+        #endregion
+
+        #region Methods
+        public void UpdateDeliveryFee(decimal newFee)
+        {
+            if (newFee < 0)
+            {
+                Console.WriteLine("DeliveryFee must be greater than 0");
+            }
+            else
+            {
+                DeliveryFee = (double)newFee;
+            }
+        }
+        public abstract void PrintShipment();
+        //{
+        //    Console.WriteLine("Shipment Details:".ToUpper());
+        //    Console.WriteLine($"TrackingCode: {TrackingCode}");
+        //    Console.WriteLine($"Description: {Description}");
+        //    Console.WriteLine($"Weight: {Weight}");
+        //    Console.WriteLine($"DeliveryFee: {DeliveryFee}");
+        //    Console.WriteLine($"EstimatedCost: {EstimatedCost}");
+        //}
+        
+        public virtual void UpdateWeight(double NewWeight)
+        {
+            if (NewWeight < 0)
+            {
+                Console.WriteLine("Weight must be greater than 0");
+            }
+            else
+            {
+                Weight = NewWeight;
+            }
+        }
+        public virtual void UpdateWeight(double NewWeight,double Packing)
+        {
+            if (NewWeight < 0 || Packing < 0)
+            {
+                Console.WriteLine("Weight and Packing must be greater than 0");
+            }
+            else
+            {
+                Weight = NewWeight+Packing;
+            }
+        }
+        #endregion
     }
 }

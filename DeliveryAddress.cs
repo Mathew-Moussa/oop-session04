@@ -2,21 +2,22 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace assignment_5
+namespace OOP_Session04
 {
     public struct DeliveryAddress
     {
-        public string City { get; set; }
-        
-
-        public DeliveryAddress(string city)
+        public string Street;
+        public string City;
+        public int buildingNumber;
+        public DeliveryAddress(int BuildingNumber, string street, string city)
         {
+            buildingNumber = BuildingNumber;
+            Street = street;
             City = city;
-         
         }
-        public string GetFullAddress()
+        public void GetfullAddress()
         {
-            return $"Delivery Center: {City}";
+            Console.WriteLine($" {buildingNumber} ,{Street}, {City}");
         }
     }
 }
